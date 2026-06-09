@@ -1,0 +1,20 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "dRAD-Z3ivFXVCi4zwKSnF"
+uri = "file://artifacts/mobile/assets/images/icon.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "xGJwLpLMZN7wZKnn3QFmT"
+uri = "file://artifacts/mobile/assets/images/story_hero.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "1YIiv4Jcfz7CoR0qi3Da_"
+uri = "file://artifacts/mobile/assets/images/characters_hero.png"
+type = "image"
+title = "generated_image"

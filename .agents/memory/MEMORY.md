@@ -1,0 +1,2 @@
+- [OpenAI direct vs integration proxy](openai-direct.md) — Use raw `openai` SDK with OPENAI_API_KEY; the integrations-openai-ai-server lib needs different env vars and crashes without them.
+- [Zod schema naming from codegen](zod-schema-naming.md) — Generated schemas use full endpoint names (GetCharacterResponse, GetEpisodeResponse), never bare model names like Character/Episode.

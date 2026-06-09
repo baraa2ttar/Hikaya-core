@@ -3,13 +3,17 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: HikayaCore API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: characters
+    description: Character registry operations
+  - name: episodes
+    description: Episode generation and management
 paths:
   /healthz:
     get:
@@ -24,6 +28,210 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /characters:
+    get:
+      operationId: listCharacters
+      tags: [characters]
+      summary: List all characters in the registry
+      responses:
+        "200":
+          description: List of characters
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Character"
+    post:
+      operationId: createCharacter
+      tags: [characters]
+      summary: Add a new character to the registry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CharacterInput"
+      responses:
+        "201":
+          description: Created character
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Character"
+
+  /characters/{id}:
+    get:
+      operationId: getCharacter
+      tags: [characters]
+      summary: Get a single character
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Character
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Character"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    patch:
+      operationId: updateCharacter
+      tags: [characters]
+      summary: Update a character
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CharacterUpdate"
+      responses:
+        "200":
+          description: Updated character
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Character"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      operationId: deleteCharacter
+      tags: [characters]
+      summary: Delete a character
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /episodes:
+    get:
+      operationId: listEpisodes
+      tags: [episodes]
+      summary: List all episodes
+      parameters:
+        - name: characterId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of episodes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Episode"
+    post:
+      operationId: createEpisode
+      tags: [episodes]
+      summary: Generate a new episode (SSE streaming)
+      description: |
+        Generates an episode script using AI. Returns an SSE stream of text chunks.
+        Each event: data: {"content": "..."} or data: {"done": true, "episodeId": 123}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EpisodeInput"
+      responses:
+        "200":
+          description: SSE stream of episode script chunks
+          content:
+            text/event-stream: {}
+
+  /episodes/{id}:
+    get:
+      operationId: getEpisode
+      tags: [episodes]
+      summary: Get a single episode
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Episode
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Episode"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      operationId: deleteEpisode
+      tags: [episodes]
+      summary: Delete an episode
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /morals:
+    get:
+      operationId: listMorals
+      tags: [episodes]
+      summary: List available morals and educational themes
+      responses:
+        "200":
+          description: List of morals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Moral"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +242,160 @@ components:
       required:
         - status
 
+    Character:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        species:
+          type: string
+        personality:
+          type: string
+        catchphrase:
+          type: ["string", "null"]
+        backstory:
+          type: string
+        tone:
+          type: string
+        traits:
+          type: string
+        avatarEmoji:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - species
+        - personality
+        - catchphrase
+        - backstory
+        - tone
+        - traits
+        - avatarEmoji
+        - createdAt
+
+    CharacterInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        species:
+          type: string
+          minLength: 1
+        personality:
+          type: string
+          minLength: 1
+        catchphrase:
+          type: string
+        backstory:
+          type: string
+          minLength: 1
+        tone:
+          type: string
+          minLength: 1
+        traits:
+          type: string
+          minLength: 1
+        avatarEmoji:
+          type: string
+      required:
+        - name
+        - species
+        - personality
+        - backstory
+        - tone
+        - traits
+
+    CharacterUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        species:
+          type: string
+        personality:
+          type: string
+        catchphrase:
+          type: string
+        backstory:
+          type: string
+        tone:
+          type: string
+        traits:
+          type: string
+        avatarEmoji:
+          type: string
+
+    Episode:
+      type: object
+      properties:
+        id:
+          type: integer
+        characterId:
+          type: integer
+        characterName:
+          type: string
+        title:
+          type: string
+        moral:
+          type: string
+        script:
+          type: string
+        episodeNumber:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - characterId
+        - characterName
+        - title
+        - moral
+        - script
+        - episodeNumber
+        - createdAt
+
+    EpisodeInput:
+      type: object
+      properties:
+        characterId:
+          type: integer
+        moral:
+          type: string
+          minLength: 1
+        customTheme:
+          type: ["string", "null"]
+      required:
+        - characterId
+        - moral
+
+    Moral:
+      type: object
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+      required:
+        - id
+        - label
+        - description
+        - category
+
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
